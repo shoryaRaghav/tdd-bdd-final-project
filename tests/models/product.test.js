@@ -58,6 +58,97 @@ describe('Product Model', () => {
   // ADD YOUR TEST CASES HERE
   //
 
+  test('should read a product', async () => {
+    const productData = ProductFactory.build();
+    const created = await Product.create(productData);
+
+    const found = await Product.findByPk(created.id);
+
+    expect(found).toBeDefined();
+    expect(found.id).toBe(created.id);
+    expect(found.name).toBe(productData.name);
+    expect(found.description).toBe(productData.description);
+  });
+
+  test('should update a product', async () => {
+    const productData = ProductFactory.build();
+    const product = await Product.create(productData);
+
+    product.description = "Updated Description";
+    await product.save();
+
+    const updated = await Product.findByPk(product.id);
+
+    expect(updated.id).toBe(product.id);
+    expect(updated.description).toBe("Updated Description");
+  });
+
+  test('should delete a product', async () => {
+    const product = await Product.create(ProductFactory.build());
+
+    await product.destroy();
+
+    const found = await Product.findByPk(product.id);
+    expect(found).toBeNull();
+  });
+
+  test('should list all products', async () => {
+    let products = await Product.findAll();
+    expect(products.length).toBe(0);
+
+    for (let i = 0; i < 5; i++) {
+      await Product.create(ProductFactory.build());
+    }
+
+    products = await Product.findAll();
+    expect(products.length).toBe(5);
+  });
+
+  test('should find product by name', async () => {
+    const products = [];
+    for (let i = 0; i < 5; i++) {
+      products.push(await Product.create(ProductFactory.build()));
+    }
+
+    const name = products[0].name;
+    const count = products.filter(p => p.name === name).length;
+
+    const found = await Product.findByName(name);
+
+    expect(found.length).toBe(count);
+    found.forEach(p => expect(p.name).toBe(name));
+  });
+
+  test('should find product by category', async () => {
+    const products = [];
+    for (let i = 0; i < 10; i++) {
+      products.push(await Product.create(ProductFactory.build()));
+    }
+
+    const category = products[0].category;
+    const count = products.filter(p => p.category === category).length;
+
+    const found = await Product.findByCategory(category);
+
+    expect(found.length).toBe(count);
+    found.forEach(p => expect(p.category).toBe(category));
+  });
+
+  test('should find product by availability', async () => {
+    const products = [];
+    for (let i = 0; i < 10; i++) {
+      products.push(await Product.create(ProductFactory.build()));
+    }
+
+    const available = products[0].available;
+    const count = products.filter(p => p.available === available).length;
+
+    const found = await Product.findByAvailability(available);
+
+    expect(found.length).toBe(count);
+    found.forEach(p => expect(p.available).toBe(available));
+  });
+
   
   
 });

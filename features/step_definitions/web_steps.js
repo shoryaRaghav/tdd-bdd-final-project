@@ -109,4 +109,32 @@ When('I change {string} to {string}', async function (fieldName, newValue) {
 });
 
 
+When('I press the {string} button', async function (buttonText) {
+  const button = await getButton(buttonText);
+  await button.click();
+});
 
+Then('I should see {string}', async function (text) {
+  const pageSource = await driver.getPageSource();
+  assert.ok(
+    pageSource.includes(text),
+    `Expected to see "${text}" on page`
+  );
+});
+
+Then('I should not see {string} on the page', async function (text) {
+  const pageSource = await driver.getPageSource();
+  assert.strictEqual(
+    pageSource.includes(text),
+    false,
+    `Expected not to see "${text}" on page`
+  );
+});
+
+Then('I should see the message {string}', async function (message) {
+  const pageSource = await driver.getPageSource();
+  assert.ok(
+    pageSource.includes(message),
+    `Expected message "${message}" not found`
+  );
+});
